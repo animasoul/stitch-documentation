@@ -77,6 +77,14 @@ The gateway is composed of focused service classes. The `Gateway` object owns cr
 | Blocks JS (built, bank account) | `assets/dist/stitch-ach-blocks.js`, source in `src/blocks/ach/` |
 | Blocks script registration | `includes/Payments/Checkout/class-blocks-script.php` |
 | Styles | `assets/css/stitch-gateway.css` |
+| Template lookup | `includes/Payments/Checkout/class-templates.php` |
+| Saved card import | `includes/Payments/Processing/class-legacy-card-import.php` (WP-CLI: `class-legacy-card-import-command.php`) |
+
+:::note Since 0.9.0
+- **Templates** are loaded through `Templates::render( $name, $args )`, which looks in the theme's `woocommerce/stitch/` folder (WooCommerce template path), then the old `stitch/` folder, then the plugin's `templates/`.
+- **Field style** settings are turned into `--stitch-*` variables by `Style_Presets::get_field_style_css()` and printed after the preset. **Checkout stylesheet** decides whether `stitch-payments-gateway` is the plugin file, a custom URL, or not loaded.
+- **Saved card import** is `Legacy_Card_Import`: WooCommerce Status tools, an admin notice and the `wp stitch-payments legacy-cards` command. Converted tokens keep a `_stitch_legacy_backup` meta for rollback. See [Moving from another Stitch integration](/docs/merchants/stored-payments#moving-from-another-stitch-integration).
+:::
 
 :::note Since 0.8.0
 `Payment_Processor` and `API\Client` were split into the focused classes above. The public methods on `Payment_Processor` (`process_payment()`, `process_refund()`, `process_subscription_payment()`, `process_pre_order_release()`, `capture_authorized_payment()`, `void_authorized_payment()`) and the gateway's `payment_processor()` accessor are unchanged.

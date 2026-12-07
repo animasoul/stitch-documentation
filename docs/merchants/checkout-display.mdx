@@ -2,7 +2,7 @@
 sidebar_position: 2
 title: Style the WooCommerce card form
 sidebar_label: Checkout display
-description: Choose a checkout style, accent color, logo, and field labels for classic and Blocks checkout.
+description: Choose a checkout style, form layout, field style, accent color, logo, and field labels for classic and Blocks checkout.
 ---
 
 import MerchantSignup from '@site/src/components/MerchantSignup';
@@ -58,11 +58,57 @@ The full variable list is in the [developer hooks reference](/docs/developers/ho
 
 Developers can also register additional presets — see the [`stitch_payments_style_presets`](/docs/developers/hooks#stitch_payments_style_presets) filter.
 
+Since 0.9.0 the form's styles only apply inside the payment form, and your theme's general input styles no longer change it. If your custom CSS targets form parts by class alone (for example `.stitch-form-row input`), start the selector with `#wc-stitch-form`. CSS that only sets `--stitch-*` variables needs no change.
+
+## Form layout
+
+_Since 0.9.0._ **Form layout** chooses how the card fields are labelled:
+
+| Option | Look |
+|--------|------|
+| **Labels above fields** (default) | Each label sits above its field, as in earlier versions |
+| **Floating labels with field icons** | The label sits inside the field and moves up when the customer types. Expiry, CVV and name fields show a small icon |
+
+The layout applies to classic checkout, Blocks checkout and the settings preview.
+
+## Field style
+
+_Since 0.9.0._ The **Field style** group sets the look of the fields without CSS. Leave a setting blank to keep the checkout style's value.
+
+| Setting | Changes |
+|---------|---------|
+| **Field border color** | Border of every field, including the card number field |
+| **Field border width (px)** | Border thickness |
+| **Field corner radius (px)** | How rounded the fields are |
+| **Field height (px)** | Height of every field. The card number field follows it |
+| **Label color** | Field label text |
+| **Error color** | Border and message of a field that failed validation |
+| **Font** | **Same as the theme** or **System font** |
+
+These settings write `--stitch-*` variables, so they combine with the checkout style and with **Custom checkout CSS**. For values without a setting, such as the text size or inner padding of fields, use **Custom checkout CSS**:
+
+```css
+:root {
+	--stitch-field-padding: 12px;
+	--stitch-field-font-size: 14px;
+}
+```
+
+## Checkout stylesheet
+
+_Since 0.9.0._ **Checkout stylesheet** decides where the form's CSS comes from:
+
+| Option | Use it when |
+|--------|-------------|
+| **Plugin styles** (default) | The settings on this page style the form |
+| **None (theme provides the CSS)** | Your theme has its own complete styles for the form. The plugin loads no form CSS, but still prints the `--stitch-*` variables |
+| **Custom stylesheet URL** | You keep the form's CSS in your own file. Enter its full URL in **Custom stylesheet URL**; it replaces the plugin stylesheet |
+
 ## Live preview
 
 The settings screen includes a **Checkout preview** panel on the right. As you change options, the preview updates immediately — you do not need to save first. On wide screens the preview stays visible while you scroll through settings.
 
-The preview reflects branding toggles, custom logo URL, field labels, the card preview setting, and — since 0.4.0 — the **Checkout style** preset, **Accent color**, and **Custom checkout CSS**, which restyle the preview live as you type. It does not run live card tokenization (the card number iframe is omitted in admin).
+The preview reflects branding toggles, custom logo URL, field labels, the card preview setting, and — since 0.4.0 — the **Checkout style** preset, **Accent color**, and **Custom checkout CSS**, which restyle the preview live as you type. Since 0.9.0 it also shows the **Form layout**, the **Field style** settings, the card fields panel and the security badge. It does not run live card tokenization (the card number iframe is omitted in admin).
 
 ## Branding options
 
@@ -70,9 +116,14 @@ The preview reflects branding toggles, custom logo URL, field labels, the card p
 |---------|-------------|
 | **Show Stitch logo** | Display the Stitch logo on the payment form |
 | **Show accepted card icons** | Visa, Mastercard, Amex, Discover icons |
-| **Show payment description** | Show the gateway description inside the form |
+| **Accepted cards text** | Text before the card icons (default "We accept:"). _Since 0.9.0_ |
+| **Show payment description** | Show the gateway description on the form |
+| **Payment description position** | **Inside the form header** (default) or **Above the form**. _Since 0.9.0_ |
 | **Show card preview** | Animated card graphic while entering details |
 | **Custom checkout logo URL** | Replace the default logo with your own image URL |
+| **Icon beside payment title** | The small Stitch icon WooCommerce shows next to the payment method name in the list of payment options. _Since 0.9.0_ |
+| **Card fields panel** | Frame the new-card fields in a white panel with a border and shadow. _Since 0.9.0_ |
+| **Security badge** | Show a security message below the card fields. Set your own wording in **Security badge text** (default "Secured with 256-bit SSL encryption"). _Since 0.9.0_ |
 
 ## Field labels
 
@@ -92,6 +143,8 @@ Classic checkout can also be customized by copying the template to your theme:
 ```text
 your-theme/woocommerce/stitch/payment-form.php
 ```
+
+Before 0.9.0 the plugin only looked in `your-theme/stitch/`. Overrides there still work when the theme has no copy in `woocommerce/stitch/`. Most sites no longer need an override: try the settings above first.
 
 See [Customization](/docs/developers/customization) for developer options.
 

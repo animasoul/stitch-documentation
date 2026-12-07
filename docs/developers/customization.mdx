@@ -11,13 +11,15 @@ Choose the lightest approach that fits your goal.
 
 | Goal | Approach |
 |------|----------|
-| Restyle the form | CSS on `#wc-stitch-form`, `.stitch-payment-header`, etc. |
+| Restyle the form | **Checkout display** settings (style, layout, field style) first; then `--stitch-*` variables in **Custom checkout CSS**; then CSS starting with `#wc-stitch-form` |
+| Let the theme style the form | **Checkout stylesheet**: None, or a custom stylesheet URL |
 | Change labels or copy | Admin settings or `stitch_payments_checkout_field_labels` / `stitch_payments_payment_form_i18n` |
 | Change logo or branding | Admin settings or `stitch_payments_checkout_display_settings` |
 | Inject HTML (classic) | Action hooks in the payment template |
 | Replace classic markup | Theme template override |
 | Change Blocks data | `stitch_payments_blocks_payment_method_data` |
 | Style card-number iframe | `stitch_payments_iframe_css` |
+| Import saved cards from an earlier integration | **WooCommerce → Status → Tools**, `wp stitch-payments legacy-cards`, `stitch_payments_legacy_card_scope` |
 | Customize decline messages | `stitch_payments_customer_decline_message` |
 | Custom checkout page | `stitch_payments_is_checkout_context` |
 
@@ -28,6 +30,8 @@ Copy the plugin template to your theme:
 ```text
 wp-content/themes/your-theme/woocommerce/stitch/payment-form.php
 ```
+
+The folder follows WooCommerce's template path (`woocommerce/` unless the `woocommerce_template_path` filter changes it). The bank account form (`ach-payment-form.php`) is overridden the same way. Overrides at `your-theme/stitch/payment-form.php`, the only place 0.8.0 and earlier looked, still work when the theme has no copy in `woocommerce/stitch/`. Since 0.9.0 the settings cover most reasons for an override, and an override has to be updated by hand when the plugin template changes.
 
 ### Template variables
 

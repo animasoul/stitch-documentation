@@ -7,6 +7,30 @@ description: CSS selectors and variables for the Stitch checkout form, including
 
 # Style the Stitch payment form
 
+Most styling no longer needs code: **Checkout style**, **Form layout**, the **Field style** settings and **Custom checkout CSS** cover borders, radius, height, colors, fonts and layout. See [Checkout display](/docs/merchants/checkout-display). Use this page when you need more than those settings.
+
+## Scoped styles
+
+_Since 0.9.0._ The plugin's component rules are scoped to the payment form with `:is(#wc-stitch-form, #wc-stitch-ach-form, .wc-stitch-blocks-form)`. That gives them ID weight, so generic theme rules such as `input[type="text"]` or `.woocommerce form .form-row input` cannot change the form, whatever order the stylesheets load in.
+
+To restyle a component directly, start the selector with the form ID:
+
+```css
+#wc-stitch-form .stitch-input-wrapper input[type="text"] {
+	letter-spacing: 0.02em;
+}
+```
+
+Prefer the `--stitch-*` variables where one exists. They are not affected by scoping, and the field-related ones also reach the card number field.
+
+## Layout classes
+
+| Class on `#wc-stitch-form` | When |
+|----------------------------|------|
+| `stitch-layout--standard` | **Form layout** is labels above fields |
+| `stitch-layout--floating` | **Form layout** is floating labels with field icons |
+| `stitch-has-panel` | **Card fields panel** is on (styled by the `--stitch-panel-*` variables) |
+
 ## Stable CSS selectors
 
 | Selector | Element |
@@ -21,18 +45,26 @@ description: CSS selectors and variables for the Stitch checkout form, including
 | `#stitch-surcharge-notice` | Surcharge disclosure notice |
 | `.stitch-field-error` | Inline validation message |
 | `.stitch-error-notice` | Form-level error summary |
+| `.stitch-input-icon` | Field icon (floating layout). _Since 0.9.0_ |
+| `.stitch-secure-badge` | Security badge. _Since 0.9.0_ |
+| `.stitch-payment-description-above` | Payment description above the form (Blocks; classic checkout prints a plain paragraph). _Since 0.9.0_ |
 
 ## Registered stylesheets
 
 | Handle | Purpose |
 |--------|---------|
-| `stitch-payments-gateway` | Main checkout form styles |
+| `stitch-payments-gateway` | Main checkout form styles. Replaced by your file when **Checkout stylesheet** is a custom URL, and not loaded when it is **None** |
 | `stitch-payments-card-preview` | Card preview (when enabled in settings) |
 | `stitch-payments-admin` | Gateway settings screen only |
 
 ## Example: theme CSS
 
 ```css
+:root {
+	--stitch-radius-lg: 16px;
+	--stitch-label-color: #0f172a;
+}
+
 #wc-stitch-form .stitch-payment-header {
 	border-radius: 16px;
 }
@@ -53,7 +85,9 @@ add_filter( 'stitch_payments_iframe_css', function ( $css ) {
 } );
 ```
 
-CardPointe only accepts inline CSS through the tokenizer URL parameter. **Do not use double quotes** in the CSS (for example around multi-word font names) — CardPointe rejects the entire stylesheet when quotes are present. Use unquoted names such as `Segoe UI` instead.
+CardPointe only accepts inline CSS through the tokenizer URL parameter. **Do not use double quotes** in the CSS (for example around multi-word font names) — CardPointe rejects the entire stylesheet when quotes are present. Use unquoted names such as `Segoe UI` instead. Since 0.9.0 the plugin removes any double quotes from the filtered CSS (and logs a warning under `wc-stitch`) and collapses runs of whitespace to one space, so keep only the spaces values need, such as `padding:0 16px`.
+
+The card number field's height and its frame (border color, width and radius) come from the same variables as the other fields, so the **Field style** settings already match it.
 
 See the [CardPointe hosted iframe tokenizer documentation](https://developer.cardpointe.com/hosted-iframe-tokenizer).
 

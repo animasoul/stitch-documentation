@@ -83,6 +83,28 @@ _Since 0.5.4._ With [WooCommerce Pre-Orders](https://woocommerce.com/products/wo
 
 Guests cannot complete a pay-upon-release pre-order; they are asked to log in. A release with no saved card, or a decline from CardPointe, marks the order failed and adds an order note. Address and CVV no-match actions apply to the $0 check at checkout. They do not apply to the release charge.
 
+## Moving from another Stitch integration
+
+_Since 0.9.0._ If your store took Stitch card payments before this plugin, through theme code or a custom plugin, its saved cards were probably stored in a format this plugin does not read. Until they are imported, customers do not see those cards at checkout and subscription renewals that use them fail. When the plugin finds such cards, an admin notice on the **Plugins**, **Dashboard** and Stitch settings screens shows how many, with a link to import them.
+
+1. Turn off the old integration, so only one Stitch payment method is active.
+2. Take a database backup.
+3. Go to **WooCommerce → Status → Tools** and run **Stitch: import saved cards — dry run**. Nothing is saved; the result and a line per card are written to the `wc-stitch-legacy-import` log (**WooCommerce → Status → Logs**).
+4. Run **Stitch: import saved cards**. It is safe to run more than once.
+
+The import:
+
+- converts each saved card in place, so customers keep the same cards, their default card stays the default, and subscriptions stay linked to their card;
+- creates saved cards for customers whose cards were only kept in their account data (`_stitch_payment_methods` user meta, which is left in place);
+- gives each Stitch subscription the card it renews with, from the subscription, its linked card or its first order;
+- saves each card under the merchant ID and environment found on the customer's most recent Stitch order, or the gateway's active ones.
+
+A card without a CardPointe profile and account ID, last four digits or expiry cannot be imported; the log names it, and the customer has to add it again. A subscription with no card anywhere is logged too: its next renewal will ask the customer to pay.
+
+**Stitch: undo saved card import** puts the converted cards back in their old format and removes the cards the import created. Use it only if you are switching back to the old integration. CardPointe profiles are never changed by the import or the rollback.
+
+Developers can run the same steps with WP-CLI (`wp stitch-payments legacy-cards audit`, `import --dry-run`, `import`, `rollback`) and choose the merchant and environment for imported cards. See [`stitch_payments_legacy_card_scope`](/docs/developers/hooks#stitch_payments_legacy_card_scope).
+
 ## Data and privacy
 
 Saved cards are standard WooCommerce credit card tokens with CardPointe profile and account identifiers — not full card numbers. CVV is never stored, and neither is the cardholder name.
@@ -100,6 +122,7 @@ See [Data and privacy](/docs/merchants/data-and-privacy) for tokenization, order
 | Issue | Check |
 |-------|-------|
 | Save checkbox missing | **Enable Stored Payment Methods** is on and the customer is logged in (guests never see the checkbox) |
+| Admin notice about saved cards from a previous Stitch integration | Import them: see [Moving from another Stitch integration](#moving-from-another-stitch-integration) |
 | Saved cards not listed | Customer has card tokens for gateway `stitch` saved in the current environment (Test or Live) and under the current merchant ID, with profile and account IDs present |
 | A new card was not saved | A card is saved only when CardPointe returns a card type, last four, and expiry for it |
 | Guest cannot use a saved card | Expected — guests pay with a new card only. Saving and reusing cards requires an account |

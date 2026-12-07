@@ -104,6 +104,8 @@ When [stored payment methods](/docs/merchants/stored-payments) are enabled and t
 | `stitch_acct_id` | CardPointe account identifier within that profile (token meta) |
 | `stitch_environment` | `test` or `live` — where the card was saved (token meta, since 0.8.0) |
 | `stitch_merchant_id` | The card merchant ID the profile belongs to (token meta, since 0.8.0) |
+| `_stitch_legacy_backup` | On a card [imported from an earlier Stitch integration](/docs/merchants/stored-payments#moving-from-another-stitch-integration): the card's previous format and details, kept so the import can be rolled back (token meta, since 0.9.0) |
+| `_stitch_legacy_created` | Marks a card the import created from user meta, so a rollback can remove it (token meta, since 0.9.0) |
 
 The cardholder name is not stored on the token. A card is saved only when CardPointe returns a card type, last four, and expiry for it.
 
@@ -140,6 +142,7 @@ The plugin can write to **WooCommerce logs** (`wp-content/uploads/wc-logs/`):
 | `wc-stitch` | Gateway and payment events |
 | `wc-stitch-api` | API request/response diagnostics |
 | `wc-stitch-surcharge` | Surcharge-related API calls |
+| `wc-stitch-legacy-import` | Saved card import from an earlier Stitch integration: one line per card and subscription, with user, token and subscription IDs, CardPointe account and merchant IDs, card brand and last four digits (since 0.9.0) |
 
 API logging **redacts** sensitive fields before writing log lines: `token`, `account`, `cvv` / `cvv2`, passwords, and, since 0.8.0, customer personal data such as name, address, city, region, postal code, phone, email, and expiry.
 
@@ -154,7 +157,8 @@ Payment-complete log entries record only order and transaction references by def
 | `woocommerce_stitch_settings` | Gateway title, credentials, checkout display toggles, surcharge settings, capture mode, debug logging, uninstall cleanup preference (not autoloaded) |
 | `woocommerce_stitch_ach_settings` | Bank account gateway settings, including the ACH merchant IDs (not autoloaded) |
 | `stitch_payments_surcharge_unconfirmed` | Timestamps of orders paid without a confirmed card fee, kept for 7 days to drive the admin warning (since 0.8.0) |
-| Validation transients | Short-lived admin notices after credential checks |
+| `stitch_payments_legacy_import_last_run` | When the saved card import last ran and its summary (since 0.9.0) |
+| Validation transients | Short-lived admin notices after credential checks, and the saved card import count for the admin notice (`stitch_payments_legacy_import_audit`, one hour) |
 | WooCommerce payment token tables | Saved Stitch cards (`CC` tokens with gateway `stitch`) when customers opt in |
 | User meta `_stitch_profile_ids` | CardPointe profile link per customer, per environment and merchant (since 0.8.0) |
 | User meta `_stitch_profile_id` | The single profile link written before 0.8.0, still read |

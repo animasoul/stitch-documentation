@@ -41,6 +41,7 @@ Before 0.8.0 these hooks were named `woocommerce_stitch_*`. The `woocommerce_` p
 | [`stitch_payments_surcharge_unconfirmed_alert_threshold`](#stitch_payments_surcharge_unconfirmed_alert_threshold) | Filter | Change when the admin is warned about unconfirmed card fees |
 | [`stitch_payments_debug_log`](#stitch_payments_debug_log) | Filter | Turn full API logging on or off in code |
 | [`stitch_payments_ach_authorization_text`](#stitch_payments_ach_authorization_text) | Filter | Reword the bank debit authorization |
+| [`stitch_payments_legacy_card_scope`](#stitch_payments_legacy_card_scope) | Filter | Choose the merchant and environment for imported saved cards |
 | [`stitch_payments_before_payment_form` and friends](#actions-classic-checkout-only) | Action | Print custom content around the classic form |
 | [`stitch_payments_loaded`](#stitch_payments_loaded) | Action | Run code once the plugin has booted |
 | [`stitch_payments_surcharge_unconfirmed`](#stitch_payments_surcharge_unconfirmed) | Action | React to an order paid without a confirmed card fee |
@@ -228,7 +229,7 @@ Two things to know about precedence:
 }
 ```
 
-The exception is the card-number field, which lives inside CardPointe's iframe: plain CSS can't reach it. `--stitch-field-height`, `--stitch-field-text`, and `--stitch-field-placeholder` *do* reach it when set through a preset, because the plugin regenerates the iframe CSS from the active preset. For anything beyond that, use [`stitch_payments_iframe_css`](#stitch_payments_iframe_css).
+The exception is the card-number field, which lives inside CardPointe's iframe: plain CSS can't reach it. `--stitch-field-text` and `--stitch-field-placeholder` *do* reach it when set through a preset, because the plugin regenerates the iframe CSS from the active preset. Since 0.9.0 the field's height and frame follow `--stitch-field-height`, `--stitch-field-border`, `--stitch-field-border-width` and `--stitch-radius-sm` wherever they are set, including the **Field style** settings. For anything beyond that, use [`stitch_payments_iframe_css`](#stitch_payments_iframe_css).
 
 #### Style token reference
 
@@ -265,12 +266,16 @@ Defaults shown are the `default` preset (they mirror `assets/css/stitch-gateway.
 | `--stitch-text-muted` | `#64748b` | Secondary text (saved-card expiry, "we accept" label) |
 | `--stitch-field-text` | `inherit` | Text typed into fields — also applied inside the card-number iframe |
 | `--stitch-field-placeholder` | `#9ca3af` | Placeholder text — also applied inside the card-number iframe |
+| `--stitch-label-color` | `inherit` | Field labels (the **Label color** setting). _Since 0.9.0_ |
+| `--stitch-font-family` | `inherit` | Font of the form (the **Font** setting). _Since 0.9.0_ |
+| `--stitch-field-font-size` | `1rem` | Text size inside fields. _Since 0.9.0_ |
 
 **Borders**
 
 | Token | Default | Controls |
 |-------|---------|----------|
 | `--stitch-field-border` | `#cbd5e1` | Input borders (resting state) |
+| `--stitch-field-border-width` | `1px` | Input border width (the **Field border width** setting). _Since 0.9.0_ |
 | `--stitch-border-soft` | `#e2e8f0` | Separator line below the header |
 | `--stitch-saved-border` | `#dbe3ea` | Border of saved-card rows (unselected) |
 
@@ -285,6 +290,16 @@ Defaults shown are the `default` preset (they mirror `assets/css/stitch-gateway.
 | `--stitch-radius-sm` | `8px` | Corner radius of inputs |
 | `--stitch-radius-md` | `10px` | Corner radius of saved-card rows |
 | `--stitch-radius-lg` | `12px` | Corner radius of the form panel and header |
+
+**Card fields panel** (_since 0.9.0_, used when the **Card fields panel** setting is on)
+
+| Token | Default | Controls |
+|-------|---------|----------|
+| `--stitch-panel-bg` | `#fff` | Panel background |
+| `--stitch-panel-border` | `#e2e8f0` | Panel border color |
+| `--stitch-panel-radius` | `16px` | Panel corner radius |
+| `--stitch-panel-padding` | `1.5rem` | Panel inner padding |
+| `--stitch-panel-shadow` | `0 4px 6px -1px rgba(0, 0, 0, 0.05)` | Panel shadow |
 
 #### Recipes
 
@@ -332,7 +347,7 @@ add_filter( 'stitch_payments_style_presets', function ( $presets ) {
 
 Filter the minified CSS injected into the CardPointe tokenizer iframe (the card-number field). Since 0.4.0 this CSS is generated from the active [checkout style preset](#stitch_payments_style_presets) so the field matches the rest of the form; this filter runs last as an escape hatch. See the [CardPointe tokenizer docs](https://developer.cardpointe.com/hosted-iframe-tokenizer).
 
-**Do not include double quotes** in the CSS string (for example around multi-word `font-family` names). CardPointe rejects the entire `css` parameter when quotes are present — use unquoted names such as `Segoe UI` instead.
+**Do not include double quotes** in the CSS string (for example around multi-word `font-family` names). CardPointe rejects the entire `css` parameter when quotes are present — use unquoted names such as `Segoe UI` instead. Since 0.9.0 the plugin removes double quotes from the filtered value, logs a warning under the `wc-stitch` source, and collapses runs of whitespace to one space.
 
 **Parameters:** `$css` (string, minified)
 
@@ -517,6 +532,40 @@ _Since 0.8.0._ The sentence a shopper accepts before a bank debit. The accepted 
 add_filter( 'stitch_payments_ach_authorization_text', function ( $text, $gateway ) {
 	return $text . ' Questions? Email billing@example.com.';
 }, 10, 2 );
+```
+
+### `stitch_payments_legacy_card_scope`
+
+_Since 0.9.0._ The environment and merchant ID that a saved card [imported from an earlier Stitch integration](/docs/merchants/stored-payments#moving-from-another-stitch-integration) is saved under. Imported cards are only offered and charged in that environment and for that merchant, like any saved card.
+
+By default the plugin uses the `STITCH_LEGACY_IMPORT_ENVIRONMENT` and `STITCH_LEGACY_IMPORT_MERCHANT` constants when they are defined, otherwise the environment and merchant on the customer's most recent Stitch order for that CardPointe profile, otherwise the gateway's active ones.
+
+**Parameters:** `$scope` (`array{environment: string, merchant_id: string}`, environment `test` or `live`), `$profile_id` (string, CardPointe profile ID)
+
+```php
+// Every imported card belongs to the live merchant.
+add_filter( 'stitch_payments_legacy_card_scope', function ( $scope, $profile_id ) {
+	return array(
+		'environment' => 'live',
+		'merchant_id' => '496123456789',
+	);
+}, 10, 2 );
+```
+
+Or in `wp-config.php`:
+
+```php
+define( 'STITCH_LEGACY_IMPORT_MERCHANT', '496123456789' );
+define( 'STITCH_LEGACY_IMPORT_ENVIRONMENT', 'live' ); // or 'test'
+```
+
+The import itself runs from **WooCommerce → Status → Tools** or WP-CLI:
+
+```bash
+wp stitch-payments legacy-cards audit
+wp stitch-payments legacy-cards import --dry-run
+wp stitch-payments legacy-cards import
+wp stitch-payments legacy-cards rollback   # only before switching back
 ```
 
 ### WooCommerce admin filters

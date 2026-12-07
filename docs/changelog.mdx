@@ -9,6 +9,34 @@ description: What changed in each release of Stitch Payments for WooCommerce.
 
 All notable changes to **Stitch Payments for WooCommerce** are documented here.
 
+## 0.9.0 — 2026-12-07
+
+Makes the plugin fit a theme without theme code: more of the form's look is set from the settings screen, theme CSS can no longer restyle the form by accident, and saved cards from an earlier Stitch integration can be imported.
+
+:::warning Before you update
+- Checkout styles are now scoped to the payment form. Custom CSS that restyled parts of the form with class-only selectors (for example `.stitch-form-row input`) must now start with `#wc-stitch-form`. Overriding `--stitch-*` variables works as before. See [Styling](/docs/developers/styling#scoped-styles).
+- If your site used another Stitch integration (theme code or a custom plugin), turn it off and import its saved cards. See [Moving from another Stitch integration](/docs/merchants/stored-payments#moving-from-another-stitch-integration).
+:::
+
+### New
+
+- **Form layout.** Labels above the fields (as before), or floating labels inside the fields with an icon in each. Classic checkout, Blocks checkout and the settings preview. See [Checkout display](/docs/merchants/checkout-display#form-layout).
+- **Field style settings.** Field border color, width and corner radius, field height, label color, error color, and font (theme or system). They set `--stitch-*` variables, so they also style the card number field, and the preview updates as you type.
+- **More display settings.** Payment description above the form or in the header, **Accepted cards text**, **Icon beside payment title**, **Card fields panel** (a bordered panel around the card fields) and a **Security badge** with your own text.
+- **Checkout stylesheet.** Plugin styles (default), none (your theme styles the form; the `--stitch-*` variables are still printed), or your own stylesheet URL.
+- **Import saved cards from an earlier Stitch integration.** Cards saved by theme code or a custom plugin are converted to the plugin's saved cards, and Stitch subscriptions get the card they renew with. An admin notice shows how many are waiting. **WooCommerce → Status → Tools** has a dry run, the import and a rollback; WP-CLI has `wp stitch-payments legacy-cards`. New filter [`stitch_payments_legacy_card_scope`](/docs/developers/hooks#stitch_payments_legacy_card_scope).
+- **New CSS variables:** `--stitch-field-border-width`, `--stitch-field-font-size`, `--stitch-label-color`, `--stitch-font-family` and `--stitch-panel-*`.
+
+### Changed
+
+- **Scoped styles.** Form rules are scoped to `:is(#wc-stitch-form, #wc-stitch-ach-form, .wc-stitch-blocks-form)`, so generic theme rules such as `input[type="text"]` no longer change the form, whatever order stylesheets load in.
+
+### Fixed
+
+- **Template overrides** are found at `your-theme/woocommerce/stitch/`, as documented (the WooCommerce template folder, so the `woocommerce_template_path` filter applies). Earlier versions only looked in `your-theme/stitch/`; an override there is still used when the theme has none in `woocommerce/stitch/`.
+- **Card number field height** follows the field height setting instead of a fixed 48px, and is the same height as the other fields (it was 2px taller).
+- **Card number field CSS** from `stitch_payments_iframe_css` has double quotes removed and whitespace collapsed before it is sent to CardPointe, which ignores the whole style when it contains a double quote. A warning is logged under `wc-stitch` when quotes were removed.
+
 ## 0.8.0 — 2026-11-09
 
 A larger release: renamed hooks, tighter surcharge and saved-card handling, bank account authorization, and less payment data in the database.

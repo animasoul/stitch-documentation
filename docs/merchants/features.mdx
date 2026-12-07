@@ -40,13 +40,18 @@ import MerchantSignup from '@site/src/components/MerchantSignup';
 - Removing a saved card also deletes that card's account at CardPointe
 - When Card Account Updater is enabled on the merchant account, saved cards are refreshed daily (expiry and last four), or removed if the brand reports the card closed or invalid
 - Toggle **Enable Stored Payment Methods** in gateway settings
+- Saved cards from an earlier Stitch integration can be imported, with a dry run and a rollback
 
 ## Checkout display
 
 Customize how the payment form looks without code:
 
 - **Checkout style presets** — switch the form between Default, Minimal, Compact, and Dark looks, with an optional accent color and custom CSS on top
-- Show or hide Stitch logo, accepted card icons, and payment description
+- **Form layout** — labels above the fields, or floating labels inside the fields with field icons
+- **Field style** — border color, width and radius, field height, label and error colors, and font, including the card number field
+- Show or hide Stitch logo, accepted card icons, and payment description (in the header or above the form), with your own accepted-cards text
+- Optional **card fields panel** and **security badge**
+- Use the plugin's stylesheet, your own stylesheet URL, or none so your theme styles the form
 - Upload a **custom checkout logo URL**
 - Override field labels (card number, expiry, CVV, cardholder name)
 - Optional **card preview** animation
