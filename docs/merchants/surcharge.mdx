@@ -34,6 +34,8 @@ When a valid card is entered (or a saved card is selected), the checkout form ca
 
 After CardPointe returns a surcharge for the card, that amount is added to the WooCommerce order as a **Credit card surcharge** fee line. The plugin does not calculate that amount from its own rate, and it is not carried over from an earlier checkout. Checkout shows the notice beside the card fields. The order total shows the fee line.
 
+On Blocks checkout the fee line and the new total appear as soon as the fee is quoted, before the customer presses **Place order** (_since 0.9.1_). Choosing another payment method removes the fee. CardPointe needs the billing postcode to quote a fee; when the address is shown as a summary instead of fields, the plugin uses the postcode from the customer's address.
+
 The settings preview shows where that notice sits. The **$1.50** line in this picture is a sample, so you can see the layout before you save. On the store, the amount comes back from CardPointe after the card is tokenized. The Visa ending 4242 is a sample saved card in the preview, not a live card on file.
 
 ![Dark checkout preview with a sample surcharge note under the card fields.](/img/docs/checkout-style-dark.png)
@@ -50,7 +52,7 @@ The fee is quoted on everything CardPointe will authorize: the items after disco
 
 The fee shown while the customer typed their card is a preview. When they press **Place order**, the plugin asks CardPointe for the fee again, using the card actually being charged and the exact authorization amount.
 
-- **The fee matches the order:** the payment goes ahead.
+- **The fee matches the order:** the payment goes ahead. On Blocks checkout, **Place order** first waits for a fee quote that is still running, so the order is sent with the total the customer saw. WooCommerce 11.3 and later refuse an order whose total went up after the customer last saw it.
 - **The fee is different** (for example the customer switched from a debit card to a credit card after the preview): the payment is stopped, the order total is updated, and the customer is asked to review it and place the order again. Nothing is charged until they do.
 
 Each shopper can make a limited number of fee checks (20 every 10 minutes by default), because every check tells the caller whether a card is credit or debit. A developer can change that with [`stitch_payments_surcharge_rate_limit`](/docs/developers/hooks#stitch_payments_surcharge_rate_limit).

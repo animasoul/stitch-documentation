@@ -3,7 +3,7 @@ import { themes as prismThemes } from 'prism-react-renderer';
 
 // Current release of the Stitch Payments for WooCommerce plugin.
 // Shown on the homepage hero and in the footer; update on each release.
-const pluginVersion = '0.9.0';
+const pluginVersion = '0.9.1';
 
 // Versions the current release was tested with. Shown in the docs (through the
 // TestedVersion component) and in the footer; update when a release is tested.

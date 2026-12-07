@@ -134,6 +134,49 @@ Scroll to **Data Retention** to review what the plugin stores and optionally ena
   <p>
     A 16-digit Visa number that passes the Luhn check, such as <code>4111111111111111</code>, is also approved in UAT. These numbers are from the <a href="https://developer.cardpointe.com/guides/cardpointe-gateway" target="_blank" rel="noopener noreferrer">CardPointe UAT guide</a>. Test numbers are declined in production.
   </p>
+  <h3 id="declined-test-cards">Cards that are declined</h3>
+  <p>
+    Use these to see what a customer sees when the bank declines a card. Use any future expiry and any 3-digit security code. The order is not placed and the customer stays on checkout with the message shown. CardPointe's response code depends on the UAT processor emulator your test merchant uses, so "Do not honor" can show either message.
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th>Brand</th>
+        <th>Card number</th>
+        <th>CardPointe response</th>
+        <th>The customer sees</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Visa</td>
+        <td><code>4387751111111038</code></td>
+        <td>Do not honor (code 05, or 100)</td>
+        <td>"Your payment was declined. Please check your card details and try again, or use a different payment method." With code 100: "Your card was declined by your bank. Please try a different card or contact your bank for help."</td>
+      </tr>
+      <tr>
+        <td>Visa</td>
+        <td><code>4387751111111053</code></td>
+        <td>Decline (code 500)</td>
+        <td>"Your payment was declined. Please check your card details and try again, or use a different payment method."</td>
+      </tr>
+      <tr>
+        <td>Mastercard</td>
+        <td><code>5442981111111031</code></td>
+        <td>Do not honor (code 05, or 100)</td>
+        <td>As for the Visa ending 1038</td>
+      </tr>
+      <tr>
+        <td>Mastercard</td>
+        <td><code>5442981111111056</code></td>
+        <td>Decline (code 500)</td>
+        <td>As for the Visa ending 1053</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>
+    Adding one of these cards in <strong>My Account → Payment methods</strong> shows the same message and does not save the card. The plugin's browser tests use these cards; see <code>tests/README.md</code> in the plugin.
+  </p>
 </div>
 
 1. Keep **Test Mode** enabled.
@@ -141,7 +184,9 @@ Scroll to **Data Retention** to review what the plugin stores and optionally ena
 3. Pay with a card number from the table above.
 4. A successful charge moves the order to **Processing**. The order note reads **Stitch payment successful**, followed by the transaction reference and auth code. The Stitch box on the order shows the same transaction reference.
 5. Test a **guest** checkout with a new card, and a logged-in checkout with a saved card if **Enable Stored Payment Methods** is on.
-6. If **Transaction type** is Authorize only, the order stays **On hold** and the note says the payment is authorized and not yet captured. Move one order to Processing or Completed to capture it, and cancel another to void the hold.
+6. Try a card from **Cards that are declined** above: checkout shows the message in the table and no order is paid.
+7. Refund a test order the same day: a partial refund is refused until the charge settles, and a full refund voids it.
+8. If **Transaction type** is Authorize only, the order stays **On hold** and the note says the payment is authorized and not yet captured. Move one order to Processing or Completed to capture it, and cancel another to void the hold.
 
 ## 5. Go live
 

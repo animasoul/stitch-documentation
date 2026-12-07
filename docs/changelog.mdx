@@ -9,6 +9,21 @@ description: What changed in each release of Stitch Payments for WooCommerce.
 
 All notable changes to **Stitch Payments for WooCommerce** are documented here.
 
+## 0.9.1 — 2026-12-07
+
+Fixes found by running real test payments through Blocks checkout on WooCommerce 11.3 with the card fee on. Update if you use the Blocks checkout with **Enable Surcharge**, or refund orders from the order screen.
+
+### Fixed
+
+- **Card fee on Blocks checkout.** The fee quote sent no postcode when the checkout showed the address as a summary (a saved or already-entered address) instead of fields, so CardPointe quoted no fee. The order was then sent back at **Place order** with "A card processing fee … applies", and on WooCommerce 11.3+ the next try was refused with "The order total changed … while you were checking out". The postcode now comes from the checkout's customer data, or the customer's billing or shipping postcode.
+- **Fee in the total before Place order.** On Blocks checkout the quoted fee now appears as a **Credit card surcharge** line in the order total as soon as it is quoted, and **Place order** waits for a quote still in progress, so the customer confirms the total they pay. See [Surcharge](/docs/merchants/surcharge#what-customers-see).
+- **Switching payment method on Blocks** removes the fee from the total, as classic checkout already did.
+- **Full refunds from WooCommerce** (the order screen's refund button or the REST API) no longer fail with "Refund amount exceeds the remaining order amount". A full refund of a charge that has not settled voids it.
+
+### Compatibility
+
+- Tested with WordPress 7.1.5 and WooCommerce 11.3.1, including the new browser tests: approved and declined [test cards](/docs/merchants/getting-started#4-test-checkout), the card fee, a refund before settlement, saved cards and adding a card in My Account. See [Browser tests](/docs/developers/overview#browser-tests).
+
 ## 0.9.0 — 2026-12-07
 
 Makes the plugin fit a theme without theme code: more of the form's look is set from the settings screen, theme CSS can no longer restyle the form by accident, and saved cards from an earlier Stitch integration can be imported.

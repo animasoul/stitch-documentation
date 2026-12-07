@@ -203,6 +203,15 @@ Available on `$gateway` itself:
 For most customizations you should prefer the [filters](/docs/developers/hooks) over calling these helpers directly — filters keep classic and Blocks checkout aligned and survive internal refactors.
 :::
 
+## Browser tests
+
+_Since 0.9.1._ The plugin repository has Playwright browser tests in `tests/e2e`. They pick a product and set the customer address through the WooCommerce Store API, so they do not depend on the store's catalog.
+
+- `npm run test:e2e:checks` — Blocks checkout checks that place no order: empty and invalid card fields, guests and saved cards, the order total.
+- `npm run test:e2e:payments` — real test payments against the CardPointe UAT sandbox: approved and [declined test cards](/docs/merchants/getting-started#4-test-checkout), the card fee, a refund before settlement, saved cards, and adding a card in My Account. They only run with `E2E_PAYMENTS=1`, and stop unless the store is local and Stitch is in Test Mode on the UAT host.
+
+Settings and the admin login for the test site go in `.local/e2e.env` inside the plugin, which is never committed (`tests/e2e/e2e.env.example` lists them). `tests/README.md` in the plugin has the full list of tests and expected results.
+
 ## Next steps
 
 - [Customization approaches](/docs/developers/customization)
