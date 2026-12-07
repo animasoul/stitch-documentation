@@ -5,6 +5,14 @@ import { themes as prismThemes } from 'prism-react-renderer';
 // Shown on the homepage hero and in the footer; update on each release.
 const pluginVersion = '0.9.0';
 
+// Versions the current release was tested with. Shown in the docs (through the
+// TestedVersion component) and in the footer; update when a release is tested.
+const testedWith = {
+  wordpress: '7.1.5',
+  woocommerce: '11.3.1',
+  php: '8.5.1',
+};
+
 /** @type {import('@docusaurus/types').Config} */
 const config = {
   title: 'Stitch Payments for WooCommerce',
@@ -13,6 +21,7 @@ const config = {
 
   customFields: {
     pluginVersion,
+    testedWith,
   },
 
   future: {
@@ -130,7 +139,7 @@ const config = {
             ],
           },
         ],
-        copyright: `Plugin version <a href="/docs/changelog">${pluginVersion}</a> · Copyright © ${new Date().getFullYear()} Stitch Payments. Documentation built by <a class="stitch-footer-mindk" href="https://www.mindk.com/" target="_blank" rel="noopener noreferrer"><img src="/img/mindk-logo-white.svg" alt="MindK" width="140" height="24" /></a>.`,
+        copyright: `Plugin version <a href="/docs/changelog">${pluginVersion}</a> · Tested with WordPress ${testedWith.wordpress} and WooCommerce ${testedWith.woocommerce} · Copyright © ${new Date().getFullYear()} Stitch Payments. Documentation built by <a class="stitch-footer-mindk" href="https://www.mindk.com/" target="_blank" rel="noopener noreferrer"><img src="/img/mindk-logo-white.svg" alt="MindK" width="140" height="24" /></a>.`,
       },
       prism: {
         theme: prismThemes.github,

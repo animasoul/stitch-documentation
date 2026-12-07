@@ -31,6 +31,10 @@ Makes the plugin fit a theme without theme code: more of the form's look is set 
 
 - **Scoped styles.** Form rules are scoped to `:is(#wc-stitch-form, #wc-stitch-ach-form, .wc-stitch-blocks-form)`, so generic theme rules such as `input[type="text"]` no longer change the form, whatever order stylesheets load in.
 
+### Compatibility
+
+- Tested with WordPress 7.1.5 and WooCommerce 11.3.1. The plugin headers say Tested up to 7.1 and WC tested up to 11.3.
+
 ### Fixed
 
 - **Template overrides** are found at `your-theme/woocommerce/stitch/`, as documented (the WooCommerce template folder, so the `woocommerce_template_path` filter applies). Earlier versions only looked in `your-theme/stitch/`; an override there is still used when the theme has none in `woocommerce/stitch/`.
